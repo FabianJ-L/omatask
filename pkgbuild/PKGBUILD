@@ -1,6 +1,6 @@
 pkgname=omatask
 pkgver=0.1.0
-pkgrel=1
+pkgrel=2
 pkgdesc='A task manager for Omarchy: processes, performance, sensors, startup and services'
 arch=('x86_64' 'aarch64')
 license=('MIT')
@@ -9,7 +9,8 @@ optdepends=('nvidia-utils: utilization, memory and temperature of NVIDIA GPUs')
 makedepends=('gcc' 'make')
 source=()
 sha256sums=()
-# Links oma-update, the updater every Oma app ships.
+# Links oma-update, the updater every Oma app ships, and redraws the themed
+# app icons.
 install=oma-apps.install
 
 build() {
@@ -23,6 +24,11 @@ package() {
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
   install -Dm644 "$startdir/omatask.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/omatask.svg"
   install -Dm644 "$startdir/omatask.desktop" "$pkgdir/usr/share/applications/omatask.desktop"
+  # Templates Omarchy draws the app icon from in the theme's colors, next to
+  # its own apps' (omarchy-theme-set-icons reads $OMARCHY_PATH/icons/<set>/).
+  for set in papercraft arcade; do
+    install -Dm644 "$startdir/icons/$set/omatask.svg.tpl" "$pkgdir/usr/share/omarchy/icons/$set/omatask.svg.tpl"
+  done
   # oma-update and where this build came from, so it can update the app later.
   install -Dm755 "$startdir/oma-update" "$pkgdir/usr/share/oma-apps/$pkgname/oma-update"
   printf 'REPO=%s\nCOMMIT=%s\n' "https://github.com/FabianJ-L/$pkgname" \
